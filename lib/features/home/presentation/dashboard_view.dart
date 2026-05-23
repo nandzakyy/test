@@ -15,7 +15,10 @@ import 'package:majadigi/features/transjatim/presentation/transjatim_main_screen
 import 'package:majadigi/features/nomor_darurat/presentation/nomor_darurat_main_screen.dart';
 import 'package:majadigi/features/sapa_bansos/presentation/sapa_bansos_main_screen.dart';
 import 'package:majadigi/features/services/presentation/service_detail_screen.dart';
-// favorite selection removed
+import 'package:majadigi/features/sidita/presentation/sidita_screen.dart';
+import 'package:majadigi/features/islamic_center/presentation/islamic_center_detail_screen.dart';
+import 'package:majadigi/features/rumah_sakit/presentation/rs_detail_screen.dart';
+import 'package:majadigi/features/rumah_sakit/data/rumah_sakit_data.dart';
 
 class DashboardView extends StatelessWidget {
   const DashboardView({Key? key}) : super(key: key);
@@ -36,6 +39,44 @@ class DashboardView extends StatelessWidget {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => const TransJatimMainScreen()),
+      );
+    } else if (title.contains('sidita')) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const SiditaScreen()),
+      );
+    } else if (title.contains('islamic center')) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const IslamicCenterDetailScreen()),
+      );
+    } else if (title.contains('rsud') ||
+        title.contains('soetomo') ||
+        title.contains('saiful anwar') ||
+        title.contains('daha husada') ||
+        title.contains('karsa husada') ||
+        title.contains('haji')) {
+      final rsMatch = RumahSakitData.rsList.firstWhere(
+        (rs) {
+          final rsNameNormalized = rs["nama"]!.replaceAll('.', '').toLowerCase();
+          final serviceTitleNormalized = service.title.replaceAll('.', '').toLowerCase();
+          return rsNameNormalized.contains(serviceTitleNormalized) || serviceTitleNormalized.contains(rsNameNormalized);
+        },
+        orElse: () => {
+          "nama": service.title,
+          "alamat": "Jawa Timur",
+          "logoPath": service.assetPath ?? "assets/images/logo_jawa_timur.png",
+        },
+      );
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RSDetailScreen(
+            nama: rsMatch["nama"]!,
+            alamat: rsMatch["alamat"]!,
+            logoPath: rsMatch["logoPath"]!,
+          ),
+        ),
       );
     } else {
       Navigator.push(
